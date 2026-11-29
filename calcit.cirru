@@ -219,6 +219,7 @@
           :schema $ quote $ Fn Input
             -> $ Option schema/Store
             :generics Input
+            :open :decode
           :tests $ []
             %{} 'TestEntry (:name |legacy-map-save-roundtrip)
               :code $ quote $ let
