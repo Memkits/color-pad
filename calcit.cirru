@@ -24,7 +24,7 @@
                 space-x 32
                 comp-color-square states color
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn (Map respo.schema/CoordKey Dynamic) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
         'comp-color-square $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-color-square (states color)
             let
@@ -69,7 +69,7 @@
                       , "|Copy failed" |Copied
                   , None
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn (Map respo.schema/CoordKey Dynamic) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
         'comp-hundred $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-hundred (color channel)
             let
