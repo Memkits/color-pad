@@ -9,7 +9,7 @@ import { as_element, child_pair_value, component_$q_, component_tree, element_ch
 
 const t = c.init_tags(['h', 's', 'l', 'color', 'states', 'data', 'hint?', 'square', 'mouseenter', 'some']);
 const field = (v, k) => c.option_$o_unwrap(c.get(v, k));
-const nth = (v, i) => c.option_$o_unwrap(c.nth(v, i));
+const nth = (v, i) => v[i];
 const en = c._$n_enum_$o_nth;
 function collectHover(node, result = []) {
   if (component_$q_(node)) return collectHover(c.option_$o_unwrap(component_tree(node)), result);
@@ -22,7 +22,7 @@ function collectHover(node, result = []) {
 }
 
 for (const channel of [t.h, t.s, t.l]) {
-  test(`${channel} hover dispatches one Enum and preserves other channels`, () => {
+  test(`${channel.description ?? String(channel)} hover dispatches one Enum and preserves other channels`, () => {
     const initial = field(store, t.color);
     const selection = c._PCT__$o__$o_(Channel, channel);
     const handlers = collectHover(comp_hundred(initial, selection));
