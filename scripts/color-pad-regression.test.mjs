@@ -48,7 +48,7 @@ test('nested copied hint states do not corrupt the color or create states/states
   const states = field(next, t.states);
   assert.equal(field(field(field(states, t.square), t.data), t['hint?']), true);
   assert.ok(c._$e_(field(next, t.color), field(store, t.color)));
-  assert.equal(c._$n_map_$o_contains_$q_(states, t.states), false);
+  assert.equal(states.has(t.states), false);
 });
 test('hundred-scale hue is converted to degrees', () => {
   assert.equal(hsl100(0, 50, 50), 'hsl(0,50%,50%)');
