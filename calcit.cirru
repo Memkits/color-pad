@@ -24,7 +24,7 @@
                 space-x 32
                 comp-color-square states color
           :examples $ []
-          :schema $ quote $ Fn (Map respo.schema/CoordKey Dynamic) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
         'comp-color-square $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-color-square (states color)
             let
@@ -45,7 +45,9 @@
                       -> Unit
                       :features :js-ffi
                     let
-                        copied? $ expect-bool |copy-text-to-clipboard $ copy! color-text
+                        copied? $ expect-bool |copy-text-to-clipboard $
+                          js-cast copy! $ Fn String (-> JsValue) (:features :js-ffi)
+                          , color-text
                         next-state $ assoc (assoc state :hint? copied?) :copy-failed? $ not copied?
                       d! $ app.schema/Op :states cursor next-state
                       when copied? $ js-ffi.browser/set-timeout!
@@ -69,7 +71,7 @@
                       , "|Copy failed" |Copied
                   , None
           :examples $ []
-          :schema $ quote $ Fn (Map respo.schema/CoordKey Dynamic) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
         'comp-hundred $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-hundred (color channel)
             let
@@ -203,23 +205,25 @@
           :schema $ quote $ Ref (reel.typed/State schema/Op schema/Store)
         'decode-saved-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-saved-store (data)
-            if (map? data)
-              if
-                every? (.keys data) tag?
-                try
-                  Some $ decode-map-as
-                    {}
-                      :color $ .unwrap $ get data :color
-                      :states $ .unwrap $ get data :states
-                    , schema/Store
-                  fn (_) None
-                , None
-              , None
+            match
+              try-decode-map-as data $ Map Tag app.schema/StateValue
+              (:ok tagged)
+                match (get tagged :color)
+                  (:some color)
+                    match (get tagged :states)
+                      (:some states)
+                        match
+                          try-decode-map-as
+                            {} (:color color) (:states states)
+                            , schema/Store
+                          (:ok store) (Some store)
+                          (:err _) None
+                      (:none) None
+                  (:none) None
+              (:err _) None
           :examples $ []
-          :schema $ quote $ Fn Input
+          :schema $ quote $ Fn (Map respo.schema/CoordKey schema/StateValue)
             -> $ Option schema/Store
-            :generics Input
-            :open :decode
           :tests $ []
             %{} 'TestEntry (:name |legacy-map-save-roundtrip)
               :code $ quote $ let
@@ -227,7 +231,7 @@
                     :states $ {} $ :cursor ([])
                     :color $ {} (:h 7) (:s 67) (:l 84)
                 assert=
-                  decode-saved-store $ parse-cirru-edn $ format-cirru-edn saved
+                  decode-saved-store $ .unwrap $ try-parse-cirru-edn-as (format-cirru-edn saved) (Map respo.schema/CoordKey app.schema/StateValue)
                   Some $ schema/Store :states
                     {} $ :cursor $ []
                     , :color $ schema/Color :h 7 :s 67 :l 84
@@ -255,7 +259,7 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
-            if config/dev? $ load-console-formatter!
+            if config/dev? $ calcit.js/load-console-formatter!
             if ssr? $ realize-ssr! (mount-target) (comp-container @*reel on-control!) dispatch-event!
             render-app!
             add-watch! *reel :changes $ fn (r p) (render-app!)
@@ -264,7 +268,8 @@
                 restored? $ match
                   storage-get $ .unwrap-or (get config/site :storage-key) |color-pad
                   (:some raw)
-                    match (try-parse-cirru-edn raw)
+                    match
+                      try-parse-cirru-edn-as raw $ Map respo.schema/CoordKey app.schema/StateValue
                       (:ok parsed)
                         match (decode-saved-store parsed)
                           (:some restored)
@@ -361,9 +366,13 @@
           :code $ quote $ defunion ResolvedOp app.schema/Op reel.typed/Control
           :examples $ []
           :schema $ quote UnionDef
+        'StateValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion StateValue Bool Number String Tag (List respo.schema/CoordKey) (Map respo.schema/CoordKey app.schema/StateValue)
+          :examples $ []
+          :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store
-            :states $ Map Tag Dynamic
+            :states $ Map respo.schema/CoordKey app.schema/StateValue
             :color app.schema/Color
           :examples $ []
           :schema $ quote StructDef
@@ -383,7 +392,7 @@
                 app.schema/Store :states
                   decode-map-as
                     respo.cursor/update-state-tree (:states store) cursor data
-                    Map Tag Dynamic
+                    Map respo.schema/CoordKey app.schema/StateValue
                   , :color $ :color store
               (:color channel value)
                 app.schema/Store :states (:states store) :color $ match channel
