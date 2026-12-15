@@ -249,6 +249,7 @@
               (reel.typed/Control control) (reel.typed/apply-control app.updater/updater @*reel control)
               (app.schema/Op action)
                 reel.typed/record-op app.updater/updater @*reel action (generate-id!) (js-ffi.shared/now-ms)
+            render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
@@ -262,7 +263,6 @@
             if config/dev? $ calcit.js/load-console-formatter!
             if ssr? $ realize-ssr! (mount-target) (comp-container @*reel on-control!) dispatch-event!
             render-app!
-            add-watch! *reel :changes $ fn (r p) (render-app!)
             listen-devtools-toggle! |a $ fn () $ on-control! (reel.typed/Control :toggle)
             let
                 restored? $ match
@@ -311,6 +311,7 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! () (clear-cache!)
             reset! *reel $ reel.typed/refresh app.updater/updater @*reel schema/store
+            render-app!
             println "|Code updated."
             , &unit
           :examples $ []
