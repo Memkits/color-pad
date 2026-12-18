@@ -40,7 +40,7 @@
                 {}
                   :style $ .merge ui/center $ {} (:width 400) (:height 400) (:background-color color-text) (:cursor :pointer) (:position :relative)
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                       :features :js-ffi
@@ -52,7 +52,7 @@
                       d! $ app.schema/Op :states cursor next-state
                       when copied? $ js-ffi.browser/set-timeout!
                         fn ()
-                          hint-fn $ Fn $ -> Unit
+                          fn-type $ Fn $ -> Unit
                           d! $ app.schema/Op :states cursor $ assoc next-state :hint? false
                         , 1200
                       , &unit
@@ -101,7 +101,7 @@
                             :style $ .merge ui/center $ {} (:width 40) (:height 40) (:background-color computed-color) (:cursor :pointer) (:border-radius |0px)
                             :on $ {} $ :mouseenter
                               fn (e d!)
-                                hint-fn $ Fn respo.schema/RespoEvent
+                                fn-type $ Fn respo.schema/RespoEvent
                                   Fn app.schema/Op $ -> Unit
                                   -> Unit
                                   :features :js-ffi
@@ -122,7 +122,7 @@
                             :style $ .merge ui/center $ {} (:width 40) (:height 40) (:background-color computed-color) (:cursor :pointer) (:border-radius |0px)
                             :on $ {} $ :mouseenter
                               fn (e d!)
-                                hint-fn $ Fn respo.schema/RespoEvent
+                                fn-type $ Fn respo.schema/RespoEvent
                                   Fn app.schema/Op $ -> Unit
                                   -> Unit
                                   :features :js-ffi
