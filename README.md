@@ -1,5 +1,7 @@
 # Color Pad
 
+在线源码浏览：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/color-pad" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>
+
 用于选择百分制 HSL 颜色并复制颜色文本的工具。[Demo](https://r.tiye.me/Memkits/color-pad/)
 
 ## 使用者影响
