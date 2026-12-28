@@ -22,36 +22,32 @@
                 comp-hundred color $ app.schema/Channel :s
                 space-x 32
                 comp-color-square states color
-          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
         'comp-color-square $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-color-square (states color)
             let
-                cursor $ decode-map-as
-                  .unwrap-or (&map:get states :cursor) ([])
-                  List respo.schema/CoordKey
-                state $ decode-map-as
-                  .unwrap-or (&map:get states :data)
-                    {} $ :hint? false
-                  Map Tag Bool
+                hint-slot $ use-state states (Map Tag Bool)
+                  {} $ :hint? false
+                state $ .get hint-slot
                 color-text $ hsl100 color.:h color.:s color.:l
               div
                 {}
                   :style $ .merge ui/center $ {} (:width 400) (:height 400) (:background-color color-text) (:cursor :pointer) (:position :relative)
                   :on-click $ fn (e d!)
                     fn-type $ Fn respo.schema/RespoEvent
-                      Fn app.schema/Op $ -> Unit
+                      Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
-                      :features :js-ffi
+                      :features :io :js-ffi :state
                     let
                         copied? $ expect-bool |copy-text-to-clipboard $
                           js-cast copy! $ Fn String (-> JsValue) (:features :js-ffi)
                           , color-text
                         next-state $ assoc (assoc state :hint? copied?) :copy-failed? $ not copied?
-                      d! $ app.schema/Op :states cursor next-state
+                      .set! hint-slot next-state d!
                       when copied? $ js-ffi.browser/set-timeout!
                         fn ()
-                          fn-type $ Fn $ -> Unit
-                          d! $ app.schema/Op :states cursor $ assoc next-state :hint? false
+                          fn-type $ Fn (-> Unit) (:features :io :state)
+                          .set! hint-slot (assoc next-state :hint? false) d!
                         , 1200
                       , &unit
                 <> color-text $ {} (:font-family ui/font-code) (:font-size 24)
@@ -68,7 +64,7 @@
                       .unwrap-or (get state :copy-failed?) false
                       , "|Copy failed" |Copied
                   , None
-          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
         'comp-hundred $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-hundred (color channel)
             let
@@ -139,13 +135,15 @@
           respo.comp.space :refer $ space-x
           |copy-text-to-clipboard :default copy!
           js-ffi.contract :refer $ expect-bool
+          respo.hooks :refer $ use-state
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
         'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ :store reel
-                states store.:states
+                states $ bind-states-value-op store.:states $ fn (cursor next-state)
+                  app.schema/Op :states cursor $ decode-map-as next-state $ Map Tag Bool
                 color store.:color
               div
                 {} $ :style $ .merge ui/center ui/fullscreen
@@ -173,6 +171,7 @@
           reel.comp.reel :refer $ comp-typed-reel
           app.comp.color-pad :refer $ comp-color-pad
           respo.comp.inspect :refer $ comp-inspect
+          respo.hooks :refer $ bind-states-value-op
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry
