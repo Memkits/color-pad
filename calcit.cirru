@@ -22,7 +22,7 @@
                 comp-hundred color $ app.schema/Channel :s
                 space-x 32
                 comp-color-square states color
-          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-color-square $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-color-square (states color)
             let
@@ -64,7 +64,7 @@
                       .unwrap-or (get state :copy-failed?) false
                       , "|Copy failed" |Copied
                   , None
-          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States app.schema/Color (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-hundred $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-hundred (color channel)
             let
@@ -120,7 +120,7 @@
                                   -> Unit
                                   :features :js-ffi
                                 d! $ app.schema/Op :color channel current-weight
-          :schema $ quote $ Fn app.schema/Color app.schema/Channel (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn app.schema/Color app.schema/Channel (-> respo.schema/Component) (:features :io :js-ffi :state)
         'hsl100 $ %{} 'CodeEntry
           :code $ quote $ defn hsl100 (h100 s l)
             hsl
@@ -164,7 +164,7 @@
                 :href |https://github.com/Memkits/color-pad
                 :target |_blank
               <> "|Color Pad"
-          :schema $ quote $ Fn (-> respo.schema/Component)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.comp.container $ :require (respo-ui.core :as ui)
           respo.core :refer $ defcomp >> <> div a
